@@ -35,7 +35,7 @@
 .a-sec{padding:48px 0 64px;}
 .a-title{display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:10px; margin-bottom:22px;}
 .xs .a-title h2{font-size:clamp(26px,4vw,40px);}
-.a-title span{font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--x-dim);}
+.a-title>span{font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--x-dim);}
 .a-grid{display:grid; gap:14px; grid-template-columns:1fr; grid-auto-flow:dense;}
 .a-cell, .a-tilt{height:100%; min-width:0;}
 @media (min-width:700px){

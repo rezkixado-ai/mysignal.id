@@ -5,11 +5,17 @@ import { renderBlocks, getFaqJsonLd } from '../../../../lib/render-blocks.jsx';
 import { getSettings, fmtDate } from '../../../../lib/xdata.js';
 import { ensureSchema } from '../../../../lib/xschema.js';
 import { SITE_URL, SITE_NAME, abs } from '../../../../lib/site.js';
-import { ArticleCard } from '../../../../components/site/Cards.jsx';
 import Media from '../../../../components/site/Media.jsx';
 import SIcon from '../../../../components/site/SIcon.jsx';
 import ArticleToc from '../../../../components/site/ArticleToc.jsx';
 import ShareButtons from '../../../../components/site/ShareButtons.jsx';
+import FiberArt from '../../../../components/site/FiberArt.jsx';
+import Parallax from '../../../../components/site/Parallax.jsx';
+import Reveal from '../../../../components/site/Reveal.jsx';
+import Tilt from '../../../../components/site/Tilt.jsx';
+import ReadingTools from '../../../../components/site/ReadingTools.jsx';
+import '../../../../styles/xignal-artikel.css';
+import '../../../../styles/xignal-baca.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -108,6 +114,7 @@ export default async function ArticleDetail({ params }) {
   const authorPhoto = settings.article_author_photo || '';
   const m = String(article.title).match(/^(.+?[?:])\s+(\S.*)$/);
   const titleParts = m && m[1].length <= 40 ? { lead: m[1], rest: m[2] } : {};
+  const isVideo = article.cover_media_type === 'video';
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -139,74 +146,107 @@ export default async function ArticleDetail({ params }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbLd) }} />
       {faqJsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />}
 
-      <article className="x-art">
-        <div className="x-wrap x-art-top">
-          {article.cover_media_url ? (
-            <div className="x-art-cover2">
-              <Media src={article.cover_media_url} video={article.cover_media_type === 'video'} alt={article.title} icon="file" {...(article.cover_media_type === 'video' ? { controls: true } : {})} />
-            </div>
-          ) : null}
+      <div className="m-read">
+        <Parallax />
 
-          <header className={`x-art-card${article.cover_media_url ? ' over' : ''}`}>
-            <div className="x-art-toprow">
-              <nav className="x-crumb" aria-label="Breadcrumb">
+        <header className="r-hero">
+          <div className="r-hero-bg" aria-hidden="true">
+            <div className="a-layer art-0" data-par="-0.35">
+              {article.cover_media_url && !isVideo ? <img src={article.cover_media_url} alt="" /> : <FiberArt />}
+            </div>
+          </div>
+          <div className="r-ghost" aria-hidden="true"><span data-par="0.45">{article.category || 'XIGNAL'}</span></div>
+          <div className="x-wrap">
+            <div className="r-head" data-par="0.12">
+              <nav className="r-crumb" aria-label="Breadcrumb">
                 <Link href="/">Home</Link><SIcon name="chevronR" size={12} />
                 <Link href="/artikel">Artikel</Link><SIcon name="chevronR" size={12} />
                 <span>{article.category || 'Detail'}</span>
               </nav>
-              <span className="x-art-when">{fmtDate(article.published_at)}{article.read_minutes ? ` | ${article.read_minutes} menit baca` : ''}</span>
-            </div>
-            {article.category ? <span className="x-tag">{article.category}</span> : null}
-            <h1 className="x-art-title">{titleParts.lead ? <><span className="x-grad-text">{titleParts.lead}</span> {titleParts.rest}</> : article.title}</h1>
-            {article.excerpt ? <p className="x-art-excerpt">{article.excerpt}</p> : null}
-            <div className="x-art-by">
-              <div className="x-art-author">
+              <h1>{titleParts.lead ? <><span className="x-grad-text">{titleParts.lead}</span> {titleParts.rest}</> : article.title}</h1>
+              {article.excerpt ? <p className="r-excerpt">{article.excerpt}</p> : null}
+              <div className="r-by">
                 {authorPhoto ? <img src={authorPhoto} alt="" /> : <i aria-hidden="true" />}
-                <div><strong>Oleh {authorName}</strong>{authorRole ? <small>{authorRole}</small> : null}</div>
+                <div>
+                  <strong>Oleh {authorName}</strong>
+                  <small>{[authorRole, fmtDate(article.published_at), article.read_minutes ? `${article.read_minutes} menit baca` : ''].filter(Boolean).join(' • ')}</small>
+                </div>
               </div>
-              <ShareButtons title={article.title} path={`/article/${slug}`} />
+              <a href="#isi" className="r-down" aria-label="Mulai membaca"><SIcon name="chevronD" size={22} /></a>
             </div>
-          </header>
-        </div>
+          </div>
+        </header>
 
-        <div className="x-wrap x-art-layout">
-          <aside className="x-art-side"><ArticleToc target=".x-art-main .x-prose" /></aside>
-          <div className="x-art-main">
+        <div className="r-layout" id="isi">
+          <aside className="r-side"><ArticleToc target=".r-main .x-prose" /></aside>
+
+          <article className="r-main">
+            {article.cover_media_url && isVideo ? (
+              <div className="r-video"><video src={article.cover_media_url} controls playsInline preload="metadata" /></div>
+            ) : null}
+
             {article.contentBlocks ? (
               <div className="article-prose x-prose">{renderBlocks(article.contentBlocks)}</div>
             ) : (
-              <>
-                <div className="article-prose x-prose" dangerouslySetInnerHTML={{ __html: article.body_html || '<p>Artikel ini belum memiliki konten.</p>' }} />
-                {article.media && article.media.length > 0 && (
-                  <div className="x-prose-media">
-                    {article.media.map((m) => (
-                      <figure key={m.id}>
-                        {m.media_type === 'video'
-                          ? <video src={m.media_url} controls />
-                          : <img src={m.media_url} alt={m.caption || ''} loading="lazy" />}
-                        {m.caption && <figcaption>{m.caption}</figcaption>}
-                      </figure>
-                    ))}
-                  </div>
-                )}
-              </>
+              <div className="article-prose x-prose" dangerouslySetInnerHTML={{ __html: article.body_html || '<p>Artikel ini belum memiliki konten.</p>' }} />
             )}
 
-            <Link href="/artikel" className="x-back"><SIcon name="arrow" size={14} style={{ transform: 'rotate(180deg)' }} /> Kembali ke Artikel</Link>
-          </div>
-        </div>
-      </article>
+            {!article.contentBlocks && article.media && article.media.length > 0 && (
+              <div className="x-prose-media">
+                {article.media.map((m) => (
+                  <figure key={m.id}>
+                    {m.media_type === 'video'
+                      ? <video src={m.media_url} controls />
+                      : <img src={m.media_url} alt={m.caption || ''} loading="lazy" />}
+                    {m.caption && <figcaption>{m.caption}</figcaption>}
+                  </figure>
+                ))}
+              </div>
+            )}
 
-      {related.length > 0 && (
-        <section className="x-sec x-sec-alt">
-          <div className="x-wrap">
-            <h2 className="x-h2" style={{ marginBottom: 18 }}>Artikel <span className="x-grad-text">Terkait</span></h2>
-            <div className="x-agrid x-agrid-3">
-              {related.map((a) => <ArticleCard key={a.id} a={a} />)}
+            <div className="r-end">
+              <Link href="/artikel" className="x-back"><SIcon name="arrow" size={14} style={{ transform: 'rotate(180deg)' }} /> Kembali ke Artikel</Link>
+              <ShareButtons title={article.title} path={`/article/${slug}`} />
             </div>
-          </div>
-        </section>
-      )}
+          </article>
+
+          <aside className="r-rail"><ReadingTools target=".r-main .x-prose" minutes={Number(article.read_minutes) || 0} /></aside>
+        </div>
+
+        {related.length > 0 && (
+          <section className="r-related">
+            <div className="a-stripe" aria-hidden="true"><div data-par="0.3">BACA JUGA • BACA JUGA • BACA JUGA</div></div>
+            <div className="x-wrap">
+              <div className="a-title">
+                <h2>Artikel <span className="x-grad-text">Terkait</span></h2>
+                <Link href="/artikel" className="x-back">Semua artikel <SIcon name="arrow" size={14} /></Link>
+              </div>
+              <div className="r-cards">
+                {related.map((a, i) => (
+                  <Reveal key={a.id} delay={i * 100}>
+                    <Tilt className="a-tilt">
+                      <Link href={`/article/${a.slug}`} className="a-card">
+                        <span className="a-card-media">
+                          <span className={`a-card-img art-${i % 3}`} data-par="-0.09">
+                            <Media src={a.cover_media_url} video={a.cover_media_type === 'video'} alt={a.title} icon="fiber" />
+                          </span>
+                        </span>
+                        <span className="a-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                        <span className="a-card-body">
+                          <small>{a.category}<i>{fmtDate(a.published_at)}</i></small>
+                          <h3>{a.title}</h3>
+                          {a.excerpt ? <span className="a-excerpt">{a.excerpt}</span> : null}
+                          <em>Baca <SIcon name="arrow" size={14} /></em>
+                        </span>
+                      </Link>
+                    </Tilt>
+                  </Reveal>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
     </>
   );
 }

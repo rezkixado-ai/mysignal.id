@@ -1,6 +1,19 @@
 // Turns Editor.js OutputData ({ blocks: [...] }) into JSX for the public
 // article page. Plain module (no 'use client') — safe to call from a Server
 // Component. `blocksData` is expected to already be JSON.parse()'d.
+// Item list bisa berupa teks (format lama) atau { content, items } (Editor.js List 2.x, bisa bertingkat).
+function renderListItems(items, Tag) {
+  return (items || []).map((item, j) => {
+    if (typeof item === 'string') return <li key={j} dangerouslySetInnerHTML={{ __html: item }} />;
+    return (
+      <li key={j}>
+        <span dangerouslySetInnerHTML={{ __html: item?.content || '' }} />
+        {item?.items?.length ? <Tag>{renderListItems(item.items, Tag)}</Tag> : null}
+      </li>
+    );
+  });
+}
+
 export function renderBlocks(blocksData) {
   if (!blocksData || !Array.isArray(blocksData.blocks) || blocksData.blocks.length === 0) return null;
 
@@ -19,13 +32,7 @@ export function renderBlocks(blocksData) {
 
       case 'list': {
         const Tag = block.data.style === 'ordered' ? 'ol' : 'ul';
-        return (
-          <Tag key={key}>
-            {block.data.items.map((item, j) => (
-              <li key={j} dangerouslySetInnerHTML={{ __html: item }} />
-            ))}
-          </Tag>
-        );
+        return <Tag key={key}>{renderListItems(block.data.items, Tag)}</Tag>;
       }
 
       case 'quote':
@@ -42,9 +49,10 @@ export function renderBlocks(blocksData) {
             <tbody>
               {block.data.content.map((row, ri) => (
                 <tr key={ri}>
-                  {row.map((cell, ci) => (
-                    <td key={ci} dangerouslySetInnerHTML={{ __html: cell }} />
-                  ))}
+                  {row.map((cell, ci) => {
+                    const Cell = block.data.withHeadings && ri === 0 ? 'th' : 'td';
+                    return <Cell key={ci} dangerouslySetInnerHTML={{ __html: cell }} />;
+                  })}
                 </tr>
               ))}
             </tbody>
