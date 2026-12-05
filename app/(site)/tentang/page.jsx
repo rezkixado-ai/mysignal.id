@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getSettings, getTimeline, getFounders, waLink } from '../../../lib/xdata.js';
+import { getSettings, getTimeline, getFounders } from '../../../lib/xdata.js';
 import Timeline from '../../../components/site/Timeline.jsx';
 import FounderCarousel from '../../../components/site/FounderCarousel.jsx';
 import SIcon from '../../../components/site/SIcon.jsx';
@@ -51,7 +51,7 @@ export default async function TentangPage() {
               <h2>{s.about_cta_title}</h2>
               <p>{s.about_cta_body}</p>
             </div>
-            <a href={waLink(s, 'Halo Xignal, saya ingin berdiskusi.')} target="_blank" rel="noreferrer" className="x-btn x-btn-grad"><SIcon name="whatsapp" size={18} /> HUBUNGI KAMI <SIcon name="arrow" size={14} /></a>
+            <Link href="/artikel" className="x-btn x-btn-grad">BACA ARTIKEL <SIcon name="arrow" size={14} /></Link>
           </div>
         </div>
       </section>

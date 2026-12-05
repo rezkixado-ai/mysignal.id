@@ -2,7 +2,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import Link from 'next/link';
 import { db } from '../../../../lib/db.js';
 import { renderBlocks, getFaqJsonLd } from '../../../../lib/render-blocks.jsx';
-import { getSettings, waLink, fmtDate } from '../../../../lib/xdata.js';
+import { getSettings, fmtDate } from '../../../../lib/xdata.js';
 import { ensureSchema } from '../../../../lib/xschema.js';
 import { SITE_URL, SITE_NAME, abs } from '../../../../lib/site.js';
 import { ArticleCard } from '../../../../components/site/Cards.jsx';
@@ -101,7 +101,6 @@ export default async function ArticleDetail({ params }) {
   }
 
   const [related, settings] = await Promise.all([getRelated(article), getSettings()]);
-  const wa = waLink(settings, `Halo Xignal, saya baca artikel "${article.title}" dan ingin berdiskusi.`);
   const site = SITE_URL;
 
   const authorName = settings.article_author_name || 'Admin Xignal';
@@ -192,14 +191,6 @@ export default async function ArticleDetail({ params }) {
                 )}
               </>
             )}
-
-            <aside className="x-art-cta">
-              <div>
-                <strong>Butuh rekomendasi produk atau solusi jaringan?</strong>
-                <span>Tim sales Xignal siap membantu konsultasi kebutuhan Anda.</span>
-              </div>
-              <a className="x-btn x-btn-grad" href={wa} target="_blank" rel="noreferrer"><SIcon name="whatsapp" size={16} /> TANYA SALES</a>
-            </aside>
 
             <Link href="/artikel" className="x-back"><SIcon name="arrow" size={14} style={{ transform: 'rotate(180deg)' }} /> Kembali ke Artikel</Link>
           </div>

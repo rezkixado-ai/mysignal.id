@@ -12,11 +12,9 @@ import '../../../styles/xignal-admin.css';
 const MAIN = [
   { to: '/admin', label: 'Dashboard', icon: 'home' },
   { to: '/admin/articles', label: 'Artikel', icon: 'file' },
-  { to: '/admin/produk', label: 'Produk', icon: 'cube' },
+  { to: '/admin/produk', label: 'Affiliate', icon: 'cube' },
   { to: '/admin/event', label: 'Event', icon: 'calendar' },
   { to: '/admin/video', label: 'Video / Reels', icon: 'reels' },
-  { to: '/admin/brand', label: 'Brand', icon: 'tag' },
-  { to: '/admin/promo', label: 'Promo Popup', icon: 'bell' },
   { to: '/admin/tentang', label: 'Halaman Tentang', icon: 'users' },
   { to: '/admin/pages', label: 'Halaman Lain', icon: 'page' },
   { to: '/admin/hero-slides', label: 'Banner & Slider', icon: 'layers' },
@@ -26,7 +24,7 @@ const MAIN = [
 
 const CREATE = [
   { to: '/admin/articles', label: 'Artikel baru', d: 'Tulis artikel dengan editor blok', icon: 'file', tone: '' },
-  { to: '/admin/produk', label: 'Produk baru', d: 'Tambah kabel, OLT/ONU, atau tools', icon: 'cube', tone: 'cyan' },
+  { to: '/admin/produk', label: 'Rekomendasi baru', d: 'Perangkat dengan link affiliate', icon: 'cube', tone: 'cyan' },
   { to: '/admin/event', label: 'Event baru', d: 'Workshop, training, komunitas', icon: 'calendar', tone: 'green' },
   { to: '/admin/video', label: 'Video / Reels', d: 'Tambah video lapangan', icon: 'reels', tone: 'pink' }
 ];
@@ -98,7 +96,7 @@ export default function AdminLayout({ children }) {
         <Link href="/admin" className={isOn('/admin') ? 'on' : ''}>{isOn('/admin') && <NavPill id="bn-bar" className="bn-bar" />}<Icon name="home" size={22} />Dashboard</Link>
         <Link href="/admin/articles" className={isOn('/admin/articles') ? 'on' : ''}>{isOn('/admin/articles') && <NavPill id="bn-bar" className="bn-bar" />}<Icon name="file" size={22} />Artikel</Link>
         <button type="button" className="fab" aria-label="Tambah konten" onClick={() => setSheet('create')}><Icon name="plus" size={26} strokeWidth={2.4} /></button>
-        <Link href="/admin/produk" className={isOn('/admin/produk') ? 'on' : ''}>{isOn('/admin/produk') && <NavPill id="bn-bar" className="bn-bar" />}<Icon name="cube" size={22} />Produk</Link>
+        <Link href="/admin/produk" className={isOn('/admin/produk') ? 'on' : ''}>{isOn('/admin/produk') && <NavPill id="bn-bar" className="bn-bar" />}<Icon name="cube" size={22} />Affiliate</Link>
         <button type="button" className={`bn${sheet === 'more' || moreActive ? ' on' : ''}`} onClick={() => setSheet('more')}>{moreActive && <NavPill id="bn-bar" className="bn-bar" />}<Icon name="menu" size={22} />Menu</button>
       </nav>
 

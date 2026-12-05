@@ -46,7 +46,7 @@ export default function AdminDashboard() {
     ];
   cards.push(
     { cls: 'g3', icon: 'file', l: 'Artikel terbit', v: nf(c.articles), s: c.drafts ? `${c.drafts} draft` : '' },
-    { cls: 'g4', icon: 'cube', l: 'Produk ditampilkan', v: nf(c.products), s: c.events != null ? `${c.events} event · ${c.videos ?? 0} video` : '' }
+    { cls: 'g4', icon: 'cube', l: 'Rekomendasi affiliate', v: nf(c.products), s: c.events != null ? `${c.events} event · ${c.videos ?? 0} video` : '' }
   );
 
   const series = useGA ? ga4.series : gsc?.series;
@@ -162,7 +162,7 @@ export default function AdminDashboard() {
           <h3>Quick Actions</h3>
           <div className="xa-quick">
             <Link href="/admin/articles?new=1"><Icon name="file" size={22} />Tulis Artikel</Link>
-            <Link href="/admin/produk?new=1"><Icon name="cube" size={22} />Tambah Produk</Link>
+            <Link href="/admin/produk?new=1"><Icon name="cube" size={22} />Tambah Affiliate</Link>
             <Link href="/admin/event?new=1"><Icon name="calendar" size={22} />Tambah Event</Link>
             <Link href="/admin/video?new=1"><Icon name="reels" size={22} />Upload Video</Link>
             <Link href="/admin/hero-slides"><Icon name="layers" size={22} />Atur Banner</Link>
@@ -175,7 +175,7 @@ export default function AdminDashboard() {
           <div className={`xa-conn${ga4?.connected ? ' ok' : ''}`}><i />Google Analytics 4 {ga4?.connected ? 'terhubung' : 'belum terhubung'}</div>
           <div className="xa-sys">
             <div><b>{nf(c.articles)}</b><span>Artikel</span></div>
-            <div><b>{nf(c.products)}</b><span>Produk</span></div>
+            <div><b>{nf(c.products)}</b><span>Affiliate</span></div>
             <div><b>{nf(c.events)}</b><span>Event</span></div>
           </div>
         </div>

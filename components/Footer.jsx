@@ -2,12 +2,14 @@ import Link from 'next/link';
 import Logo from './site/Logo.jsx';
 import SIcon from './site/SIcon.jsx';
 
-export default function Footer({ settings, waHref }) {
+export default function Footer({ settings }) {
   const s = settings;
   const links = [
-    { to: '/produk', label: 'Produk' },
     { to: '/artikel', label: 'Artikel' },
+    { to: '/news', label: 'News' },
+    { to: '/video', label: 'Reels' },
     { to: '/event', label: 'Event' },
+    { to: '/rekomendasi', label: 'Rekomendasi' },
     { to: '/tentang', label: 'Tentang' }
   ];
   return (
@@ -22,7 +24,6 @@ export default function Footer({ settings, waHref }) {
             {links.map((l) => (
               <Link key={l.to} href={l.to}>{l.label} <SIcon name="chevronR" size={14} /></Link>
             ))}
-            <a href={waHref} target="_blank" rel="noreferrer">Kontak <SIcon name="chevronR" size={14} /></a>
           </nav>
           <div className="x-foot-social">
             <span>Ikuti Kami</span>

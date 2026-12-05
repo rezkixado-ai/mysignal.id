@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getEvent, getSettings, waLink, fmtRange } from '../../../../lib/xdata.js';
+import { getEvent, fmtRange } from '../../../../lib/xdata.js';
 import Media from '../../../../components/site/Media.jsx';
 import SIcon from '../../../../components/site/SIcon.jsx';
 
@@ -13,9 +13,9 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function EventDetail({ params }) {
-  const [e, s] = await Promise.all([getEvent(params.slug), getSettings()]);
+  const e = await getEvent(params.slug);
   if (!e) notFound();
-  const reg = e.register_url && e.register_url !== '#' ? e.register_url : waLink(s, `Halo Xignal, saya ingin mendaftar ${e.title}.`);
+  const reg = e.register_url && e.register_url !== '#' ? e.register_url : '';
   const paras = String(e.description || '').split('\n').map((x) => x.trim()).filter(Boolean);
 
   return (
@@ -34,7 +34,7 @@ export default async function EventDetail({ params }) {
         {e.summary ? <p className="x-detail-desc">{e.summary}</p> : null}
         {paras.map((t, i) => <p className="x-detail-desc" key={i}>{t}</p>)}
         <div className="x-detail-cta">
-          <a href={reg} target="_blank" rel="noreferrer" className="x-btn x-btn-grad">DAFTAR SEKARANG</a>
+          {reg ? <a href={reg} target="_blank" rel="noreferrer" className="x-btn x-btn-grad">DAFTAR SEKARANG</a> : null}
           <Link href="/event" className="x-btn x-btn-line"><SIcon name="chevronL" size={14} /> SEMUA EVENT</Link>
         </div>
       </div>

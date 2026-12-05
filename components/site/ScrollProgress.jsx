@@ -1,0 +1,18 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+
+export default function ScrollProgress() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const update = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (ref.current) ref.current.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => { window.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
+  }, []);
+  return <div className="m-progress" ref={ref} aria-hidden="true" />;
+}

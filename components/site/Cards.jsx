@@ -1,25 +1,7 @@
 import Link from 'next/link';
 import SIcon from './SIcon.jsx';
 import Media from './Media.jsx';
-import { fmtDate, fmtRange, rupiah, splitSpecs } from '../../lib/xdata.js';
-
-export function ProductCard({ p }) {
-  const price = rupiah(p.price);
-  return (
-    <article className="x-card x-pc">
-      <Link href={`/produk/${p.slug}`} className="x-pc-img" aria-label={p.name}>
-        <Media src={p.image_url} alt={p.name} icon="cube" />
-      </Link>
-      {p.badge ? <span className="x-badge">{p.badge}</span> : null}
-      <div className="x-pc-body">
-        <h3><Link href={`/produk/${p.slug}`}>{p.name}</Link></h3>
-        <div className="x-specs">{splitSpecs(p.specs).map((s) => <span key={s}>{s}</span>)}</div>
-        <div className="x-price">{price || 'Hubungi Sales'}{price && p.price_unit ? <small>{p.price_unit}</small> : null}</div>
-        <Link href={`/produk/${p.slug}`} className="x-btn">DETAIL PRODUK <SIcon name="arrow" size={14} /></Link>
-      </div>
-    </article>
-  );
-}
+import { fmtDate, fmtRange } from '../../lib/xdata.js';
 
 export function VideoCard({ v }) {
   const Tag = v.link_url && v.link_url !== '#' ? 'a' : 'div';

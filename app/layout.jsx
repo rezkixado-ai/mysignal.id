@@ -9,10 +9,10 @@ import { SITE_URL } from '../lib/site.js';
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'MySignal — Signals from the Digital World',
-    template: '%s | MySignal'
+    default: 'Xignal — Media Teknologi Jaringan & FTTH',
+    template: '%s | Xignal'
   },
-  description: 'MySignal is a technology media platform covering cybersecurity, cloud, network infrastructure, fiber optic, AI, and big tech.',
+  description: 'Xignal adalah media teknologi seputar jaringan, fiber optik, FTTH, dan cybersecurity.',
   robots: { index: true, follow: true },
   icons: {
     icon: [
@@ -37,7 +37,7 @@ export default async function RootLayout({ children }) {
   let fonts;
   try { fonts = resolveFonts(await getSettings()); } catch { fonts = resolveFonts({}); }
   return (
-    <html lang="en">
+    <html lang="id">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

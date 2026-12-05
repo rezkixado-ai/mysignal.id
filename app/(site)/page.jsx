@@ -1,189 +1,135 @@
 import Link from 'next/link';
-import {
-  getSettings, getHeroSlides, getProducts, getVideos, getArticleList, getBrands, waLink
-} from '../../lib/xdata.js';
-import HeroArt from '../../components/site/HeroArt.jsx';
-import HeroBanner from '../../components/site/HeroBanner.jsx';
-import SIcon from '../../components/site/SIcon.jsx';
-import SectionHead from '../../components/site/SectionHead.jsx';
-import CountUp from '../../components/site/CountUp.jsx';
-import HScroll from '../../components/site/HScroll.jsx';
+import { getSettings, getHomeSlides, getVideos, getArticleList, fmtDate } from '../../lib/xdata.js';
+import MediaHero from '../../components/site/MediaHero.jsx';
+import Tilt from '../../components/site/Tilt.jsx';
 import Reveal from '../../components/site/Reveal.jsx';
-import ProductBrowser from '../../components/site/ProductBrowser.jsx';
-import { VideoCard, ArticleCard } from '../../components/site/Cards.jsx';
+import HScroll from '../../components/site/HScroll.jsx';
+import Media from '../../components/site/Media.jsx';
+import SIcon from '../../components/site/SIcon.jsx';
+import SectionBg from '../../components/site/SectionBg.jsx';
+import { VideoCard } from '../../components/site/Cards.jsx';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Xignal — Kabel Fiber Optik & Perangkat Jaringan',
-  description: 'Xignal menyediakan kabel fiber optik dan perangkat jaringan berkualitas untuk konektivitas tanpa batas di seluruh Indonesia.',
+  title: 'Xignal — Media Teknologi Jaringan & FTTH',
+  description: 'Artikel, news, dan reels seputar teknologi jaringan, fiber optik, dan FTTH.',
   alternates: { canonical: '/' }
 };
 
-const TICKER = ['XIGNAL', 'CONNECTIVITY', 'FIBER OPTIC', 'NETWORK', 'INFRASTRUCTURE'];
+const TOPICS = [
+  { title: 'Fiber Optik & FTTH', desc: 'Dari kabel dropcore sampai arsitektur GPON.', kategori: 'Fiber Optik' },
+  { title: 'Networking', desc: 'Routing, switching, dan cara internet bekerja.', kategori: 'Networking' },
+  { title: 'Cybersecurity', desc: 'Ancaman terbaru dan cara menjaga jaringan.', kategori: 'Cybersecurity' }
+];
+
+const linkOf = (a) => (a.slug ? `/article/${a.slug}` : '/artikel');
 
 export default async function Home() {
-  const settings = await getSettings();
-  const [heroSlides, products, videos, articles, brands] = await Promise.all([
-    getHeroSlides(settings),
-    getProducts({ featured: true, limit: 4 }),
-    getVideos(8),
-    getArticleList({ limit: 6 }),
-    getBrands()
-  ]);
-  const s = settings;
-  const wa = waLink(s, 'Halo Xignal, saya ingin penawaran produk dan solusi jaringan.');
-
-  const stats = [
-    { icon: 'cube', v: s.stat_1_value, l: s.stat_1_label, sub: s.stat_1_sub },
-    { icon: 'network', v: s.stat_2_value, l: s.stat_2_label, sub: s.stat_2_sub },
-    { icon: 'headset', v: s.stat_3_value, l: s.stat_3_label, sub: s.stat_3_sub }
-  ];
+  const [s, slides, videos, list] = await Promise.all([getSettings(), getHomeSlides(), getVideos(10), getArticleList({ limit: 40 })]);
+  const isNews = (a) => a.article_type === 'news';
+  const news = list.items.filter(isNews).slice(0, 5);
+  // Kalau belum ada artikel non-news, section Artikel memakai semua tulisan supaya tidak kosong.
+  const nonNews = list.items.filter((a) => !isNews(a));
+  const articles = (nonNews.length ? nonNews : list.items).slice(0, 4);
+  const [lead, ...rest] = news;
 
   return (
     <>
-      {/* HERO */}
-      <section className={`x-hero${heroSlides.length ? ' has-bg' : ''}`}>
-        {heroSlides.length > 0 && <div className="x-hero-bg"><HeroBanner slides={heroSlides} bleed /></div>}
-        <div className={`x-wrap x-hero-in`}>
-          <div className="x-hero-copy">
-            <p className="x-eyebrow">{s.hero_eyebrow.split('•').map((t, i, a) => (
-              <span key={i}>{t.trim()}{i < a.length - 1 ? <i>•</i> : null}</span>
-            ))}</p>
-            <h1>
-              <span>{s.hero_title_1}</span>
-              <span className="x-grad-text">{s.hero_title_2}</span>
-            </h1>
-            <p className="x-lead">{s.hero_desc}</p>
-            <div className="x-hero-cta">
-              <Link href="/produk" className="x-btn x-btn-grad">JELAJAHI PRODUK <SIcon name="arrow" size={16} /></Link>
-              <Link href="/video" className="x-btn x-btn-line"><SIcon name="play" size={14} /> LIHAT SOLUSI</Link>
-            </div>
-          </div>
-          {!heroSlides.length && <div className="x-hero-art"><HeroArt slides={[]} /></div>}
-          <div className="x-hero-side">{s.hero_side_text}</div>
-        </div>
-      </section>
+      <MediaHero slides={slides} />
 
-      {/* STATS */}
-      <div className="x-stats">
-        <div className="x-wrap x-stats-in">
-          {stats.map((t) => (
-            <div className="x-stat" key={t.l}>
-              <SIcon name={t.icon} sw={1.4} />
-              <div><b><CountUp value={t.v} /></b><strong>{t.l}</strong><span>{t.sub}</span></div>
-            </div>
-          ))}
-          <Link href="/video" className="x-stat x-stat-video">
-            <span className="x-playring"><SIcon name="play" /></span>
-            <div><b>VIDEO</b><strong>PERKENALAN</strong><span style={{ color: 'var(--x-cyan)' }}>LIHAT SEKARANG →</span></div>
-          </Link>
-        </div>
+      <div className="x-wrap m-topics">
+        {TOPICS.map((t, i) => (
+          <Reveal key={t.title} delay={i * 110}>
+            <Link href={`/artikel?kategori=${encodeURIComponent(t.kategori)}`} className="m-topic">
+              <strong>{t.title}</strong>
+              <span>{t.desc}</span>
+              <em>Baca selengkapnya <SIcon name="arrow" size={15} /></em>
+            </Link>
+          </Reveal>
+        ))}
       </div>
 
-      {/* VISI & MISI */}
-      <section className="x-sec">
-        <div className="x-wrap x-vm-grid">
-          <Reveal className="x-card x-vm">
-            <div className="x-vm-art"><SIcon name="globe" sw={1} size={90} /></div>
-            <div><small>VISI</small><h3>{s.vision_title}</h3><p>{s.vision_body}</p></div>
-            <Link href="/tentang" className="x-circle" aria-label="Selengkapnya tentang kami"><SIcon name="chevronR" size={16} /></Link>
+      <section className={`x-sec${s.bg_artikel ? ' m-has-bg' : ''}`}>
+        <SectionBg src={s.bg_artikel} />
+        <div className="x-wrap">
+          <Reveal className="m-head">
+            <p>Pahami lebih dalam</p>
+            <h2>Artikel Pilihan</h2>
           </Reveal>
-          <Reveal className="x-card x-vm" delay={120}>
-            <div className="x-vm-art"><SIcon name="target" sw={1} size={90} /></div>
-            <div><small>MISI</small><h3>{s.mission_title}</h3><p>{s.mission_body}</p></div>
-            <Link href="/tentang" className="x-circle" aria-label="Selengkapnya tentang kami"><SIcon name="chevronR" size={16} /></Link>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* TICKER */}
-      <div className="x-tick" aria-hidden="true">
-        <div className="x-tick-track">
-          {[0, 1, 2, 3].flatMap((k) => TICKER.map((t, i) => [
-            <span key={`${k}-${i}`}>{t}</span>, <span className="dot" key={`${k}-${i}d`}>•</span>
-          ]))}
-        </div>
-      </div>
-
-      {/* VIDEO */}
-      <section className="x-sec">
-        <div className="x-wrap x-split">
-          <div className="x-split-intro">
-            <SectionHead title="Dari Lapangan" desc="Melihat langsung bagaimana produk Xignal digunakan di berbagai proyek jaringan di seluruh Indonesia." href="/video" cta="Lihat semua video" />
-            <Link href="/video" className="x-btn x-btn-line">LIHAT SEMUA VIDEO <SIcon name="arrow" size={14} /></Link>
-          </div>
-          <div className="x-split-body">
-            <HScroll>{videos.map((v) => <VideoCard v={v} key={v.id} />)}</HScroll>
-          </div>
-        </div>
-      </section>
-
-      {/* PRODUK */}
-      <section className="x-sec" id="produk">
-        <div className="x-wrap x-split">
-          <div className="x-split-intro">
-            <SectionHead title="Produk Pilihan" desc="Berbagai kabel fiber optik dan perangkat jaringan berkualitas untuk kebutuhan proyek Anda." href="/produk" cta="Lihat semua produk" />
-            <Link href="/produk" className="x-btn x-btn-line">LIHAT SEMUA PRODUK <SIcon name="arrow" size={14} /></Link>
-          </div>
-          <div className="x-split-body">
-            <ProductBrowser products={products} home />
-            <Link href="/produk" className="x-btn x-btn-line x-btn-block x-more-m">LIHAT SEMUA PRODUK <SIcon name="arrow" size={14} /></Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ARTIKEL */}
-      <section className="x-sec">
-        <div className="x-wrap x-split">
-          <div className="x-split-intro">
-            <SectionHead title="Artikel Terbaru" desc="Informasi, panduan dan insight seputar fiber optik dan teknologi jaringan." href="/artikel" cta="Lihat semua artikel" />
-            <Link href="/artikel" className="x-btn x-btn-line">LIHAT SEMUA ARTIKEL <SIcon name="arrow" size={14} /></Link>
-          </div>
-          <div className="x-split-body">
-            <div className="x-agrid x-agrid-5">
-              {articles.items.map((a) => <ArticleCard a={a} key={a.id} />)}
-            </div>
-            <Link href="/artikel" className="x-btn x-btn-line x-btn-block x-ac-more">LIHAT SEMUA ARTIKEL <SIcon name="arrow" size={14} /></Link>
-          </div>
-        </div>
-      </section>
-
-      {/* BRAND */}
-      <section className="x-sec">
-        <div className="x-wrap x-brands-in">
-          <SectionHead title="Brand Kami" desc="Didukung oleh brand terpercaya di industri jaringan." />
-          <div className="x-ribbon" aria-label="Brand kami">
-            <div className="x-ribbon-track">
-              {[0, 1].map((g) => (
-                <div className="x-ribbon-group" key={g} aria-hidden={g === 1 ? 'true' : undefined}>
-                  {Array.from({ length: Math.max(1, Math.ceil(8 / Math.max(brands.length, 1))) }).flatMap((_, r) => brands.map((b) => {
-                    const n = String(b.name || '').toLowerCase();
-                    const tone = b.logo_url ? '' : n.includes('falcom') ? ' t-falcom' : n.includes('fastlink') ? ' t-fastlink' : n.includes('xignal') || n.includes('xi:gnal') ? ' t-xignal' : '';
-                    return (
-                      <div className={`x-bitem${tone}`} key={`${g}-${r}-${b.id}`}>
-                        <span className="x-bi">{b.logo_url ? <img src={b.logo_url} alt={b.name} loading="lazy" /> : b.name}</span>
-                      </div>
-                    );
-                  }))}
-                </div>
+          {articles.length ? (
+            <div className="m-cards">
+              {articles.map((a, i) => (
+                <Reveal key={a.id} delay={i * 90}>
+                  <Tilt>
+                    <Link href={linkOf(a)} className={`m-card art-${i % 3}`}>
+                      <Media src={a.cover_media_url} video={a.cover_media_type === 'video'} alt={a.title} icon="fiber" />
+                      <span className="m-card-body">
+                        <small>{a.category}</small>
+                        <h3>{a.title}</h3>
+                        <span className="m-card-more">{a.excerpt}</span>
+                      </span>
+                    </Link>
+                  </Tilt>
+                </Reveal>
               ))}
             </div>
-          </div>
+          ) : <p className="x-empty">Belum ada artikel.</p>}
+          <div className="m-center"><Link href="/artikel" className="m-link">Semua artikel <SIcon name="arrow" size={15} /></Link></div>
         </div>
       </section>
 
-      {/* CTA */}
-      <div className="x-cta">
-        <div className="x-wrap x-cta-in">
-          <div className="x-cta-txt">
-            <small>SIAP MEMBANGUN</small>
-            <h2>KONEKTIVITAS ANDA?</h2>
+      {lead && (
+        <section className={`x-sec${s.bg_news ? ' m-has-bg' : ''}`}>
+          <SectionBg src={s.bg_news} />
+          <div className="x-wrap">
+            <Reveal className="m-head m-head-left">
+              <p>Kabar terbaru</p>
+              <h2>News</h2>
+            </Reveal>
+            <div className="m-news">
+              <Reveal>
+                <Link href={linkOf(lead)} className="m-lead">
+                  <Media src={lead.cover_media_url} video={lead.cover_media_type === 'video'} alt={lead.title} icon="globe" />
+                  <span className="m-lead-body">
+                    <small>{lead.category} • {fmtDate(lead.published_at)}</small>
+                    <h3>{lead.title}</h3>
+                  </span>
+                </Link>
+              </Reveal>
+              <ol className="m-rows">
+                {rest.map((a, i) => (
+                  <li key={a.id}>
+                    <Reveal delay={i * 80}>
+                      <Link href={linkOf(a)} className="m-row">
+                        <b>{String(i + 2).padStart(2, '0')}</b>
+                        <span><small>{a.category} • {fmtDate(a.published_at)}</small><strong>{a.title}</strong></span>
+                        <SIcon name="arrowUpRight" size={18} />
+                      </Link>
+                    </Reveal>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="m-center"><Link href="/news" className="m-link">Semua news <SIcon name="arrow" size={15} /></Link></div>
           </div>
-          <p>Hubungi tim sales kami untuk mendapatkan penawaran terbaik dan solusi yang sesuai dengan kebutuhan proyek Anda.</p>
-          <a href={wa} target="_blank" rel="noreferrer" className="x-btn x-btn-grad"><SIcon name="whatsapp" size={18} /> HUBUNGI SALES <SIcon name="arrow" size={16} /></a>
+        </section>
+      )}
+
+      <section className={`m-reels${s.bg_reels ? ' m-has-bg' : ''}`} aria-labelledby="m-reels-title">
+        <SectionBg src={s.bg_reels} />
+        {!s.bg_reels && <div className="m-stars" aria-hidden="true" />}
+        <div className="x-wrap">
+          <Reveal>
+            <h2 id="m-reels-title">Lihat Langsung<br />Dari Lapangan</h2>
+            <p>Cuplikan reels seputar instalasi, perangkat, dan keseharian dunia jaringan.</p>
+            <Link href="/video" className="m-watch"><span><SIcon name="play" size={14} /></span> Tonton semua reels</Link>
+          </Reveal>
+          <Reveal className="m-reels-row" delay={150}>
+            <HScroll>{videos.map((v) => <VideoCard v={v} key={v.id} />)}</HScroll>
+          </Reveal>
         </div>
-      </div>
+      </section>
     </>
   );
 }

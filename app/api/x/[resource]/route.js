@@ -11,9 +11,9 @@ export const dynamic = 'force-dynamic';
 const RESOURCES = {
   products: {
     order: 'sort_order ASC, id DESC', slugFrom: 'name',
-    cols: ['slug', 'name', 'category', 'specs', 'price', 'price_unit', 'badge', 'image_url', 'description', 'features', 'is_featured', 'is_published', 'sort_order'],
-    defaults: { category: 'Kabel FO', specs: '', price: null, price_unit: '/ Unit', badge: '', image_url: '', description: '', features: '', is_featured: 1, is_published: 1, sort_order: 0 },
-    paths: (r) => ['/produk', `/produk/${r.slug}`, '/']
+    cols: ['slug', 'name', 'category', 'specs', 'price', 'price_unit', 'badge', 'image_url', 'description', 'features', 'is_featured', 'is_published', 'sort_order', 'affiliate_url'],
+    defaults: { affiliate_url: '', category: 'Kabel FO', specs: '', price: null, price_unit: '/ Unit', badge: '', image_url: '', description: '', features: '', is_featured: 1, is_published: 1, sort_order: 0 },
+    paths: () => ['/rekomendasi']
   },
   videos: {
     order: 'sort_order ASC, id DESC',
@@ -44,7 +44,7 @@ const RESOURCES = {
 };
 
 const slugify = (s) => String(s || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').slice(0, 80);
-const SETTING_KEYS = [...Object.keys(DEFAULT_SETTINGS), 'hero_image_url'];
+const SETTING_KEYS = Object.keys(DEFAULT_SETTINGS);
 
 async function guard() {
   if (!(await isAuthorized())) return NextResponse.json({ error: 'Not authorized' }, { status: 401 });
@@ -75,7 +75,7 @@ export async function GET(request, { params }) {
 
   if (params.resource === 'settings') {
     const r = await db().execute('SELECT key, value FROM site_settings');
-    const out = { ...DEFAULT_SETTINGS, hero_image_url: '' };
+    const out = { ...DEFAULT_SETTINGS };
     r.rows.forEach((x) => { if (x.value != null) out[x.key] = x.value; });
     return NextResponse.json(out);
   }

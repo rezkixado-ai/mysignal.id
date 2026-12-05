@@ -27,6 +27,14 @@ const nextConfig = {
   // content: `export const dynamic = 'force-dynamic'` on these pages should
   // already prevent caching, but explicit headers make sure no intermediate
   // cache (Netlify's CDN included) serves an old snapshot after an edit.
+  // Alamat lama (katalog & kontak) diarahkan supaya tidak 404.
+  async redirects() {
+    return [
+      { source: '/produk', destination: '/rekomendasi', permanent: true },
+      { source: '/produk/:slug', destination: '/rekomendasi', permanent: true },
+      { source: '/contact', destination: '/tentang', permanent: true }
+    ];
+  },
   async headers() {
     const noStore = [{ key: 'Cache-Control', value: 'no-store, must-revalidate' }];
     return [

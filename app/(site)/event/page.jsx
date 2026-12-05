@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getEvents, getSettings, waLink, fmtRange } from '../../../lib/xdata.js';
+import { getEvents, fmtRange } from '../../../lib/xdata.js';
 import { EventCard } from '../../../components/site/Cards.jsx';
 import Media from '../../../components/site/Media.jsx';
 import SIcon from '../../../components/site/SIcon.jsx';
@@ -12,7 +12,7 @@ export const metadata = {
 };
 
 export default async function EventPage() {
-  const [events, s] = await Promise.all([getEvents(), getSettings()]);
+  const events = await getEvents();
   const featured = events.find((e) => e.is_featured) || events[0];
   const rest = events.filter((e) => e !== featured);
 
@@ -43,9 +43,7 @@ export default async function EventPage() {
                   <Link href={`/event/${featured.slug}`} className="x-btn x-btn-line">LIHAT DETAIL EVENT <SIcon name="arrow" size={14} /></Link>
                   {featured.register_url && featured.register_url !== '#' ? (
                     <a href={featured.register_url} target="_blank" rel="noreferrer" className="x-btn x-btn-grad">DAFTAR SEKARANG</a>
-                  ) : (
-                    <a href={waLink(s, `Halo Xignal, saya ingin mendaftar ${featured.title}.`)} target="_blank" rel="noreferrer" className="x-btn x-btn-grad">DAFTAR SEKARANG</a>
-                  )}
+                  ) : null}
                 </div>
               </div>
             </div>
@@ -58,10 +56,6 @@ export default async function EventPage() {
             </>
           )}
 
-          <div className="x-card x-collab">
-            <div><strong>Punya event atau kolaborasi?</strong><span>Mari wujudkan bersama. Hubungi tim kami untuk informasi lebih lanjut.</span></div>
-            <a className="x-btn x-btn-grad" href={waLink(s, 'Halo Xignal, saya ingin membahas kolaborasi event.')} target="_blank" rel="noreferrer">HUBUNGI KAMI <SIcon name="arrow" size={14} /></a>
-          </div>
         </div>
       </section>
     </>

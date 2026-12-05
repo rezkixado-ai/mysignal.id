@@ -8,13 +8,14 @@ import SIcon from './site/SIcon.jsx';
 
 const LINKS = [
   { to: '/', label: 'Home' },
-  { to: '/produk', label: 'Produk' },
   { to: '/artikel', label: 'Artikel' },
-  { to: '/event', label: 'Event' },
+  { to: '/news', label: 'News' },
+  { to: '/video', label: 'Reels' },
+  { to: '/rekomendasi', label: 'Rekomendasi' },
   { to: '/tentang', label: 'Tentang' }
 ];
 
-export default function Navbar({ waHref = '#' }) {
+export default function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [searching, setSearching] = useState(false);
@@ -75,9 +76,6 @@ export default function Navbar({ waHref = '#' }) {
               style={{ width: ind.w, transform: `translateX(${ind.x}px)` }} />
           </nav>
           <div className="x-nav-right">
-            <a href={waHref} target="_blank" rel="noreferrer" className="x-btn x-btn-line x-nav-cta">
-              <SIcon name="whatsapp" size={16} /> HUBUNGI SALES <SIcon name="arrow" size={14} />
-            </a>
             <button type="button" className="x-iconbtn" aria-label="Cari" onClick={() => setSearching((s) => !s)}>
               <SIcon name={searching ? 'close' : 'search'} size={18} />
             </button>
@@ -108,9 +106,6 @@ export default function Navbar({ waHref = '#' }) {
             </Link>
           ))}
         </nav>
-        <a href={waHref} target="_blank" rel="noreferrer" className="x-btn x-btn-grad x-btn-block" tabIndex={open ? 0 : -1}>
-          <SIcon name="whatsapp" size={18} /> HUBUNGI SALES
-        </a>
       </aside>
     </>
   );

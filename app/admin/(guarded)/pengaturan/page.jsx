@@ -17,22 +17,14 @@ const GROUPS = [
     ['article_author_role', 'Jabatan / keterangan', T],
     ['article_author_photo', 'Foto penulis', 'image', 'Opsional. Kosongkan untuk memakai ikon gradasi.']
   ] },
-  { id: 'kontak', title: 'Kontak & WhatsApp', fields: [
-    ['wa_number', 'Nomor WhatsApp', T, 'Format 62812xxxx tanpa + atau spasi. Dipakai semua tombol WhatsApp.'],
-    ['contact_email', 'Email kontak', T, 'Tampil di halaman Kontak.'],
+  { id: 'background', title: 'Background Beranda', fields: [
+    ['bg_artikel', 'Background Artikel Pilihan', 'media', 'Gambar atau video. Kosong = tampilan bawaan.'],
+    ['bg_news', 'Background News', 'media', 'Gambar atau video. Kosong = tampilan bawaan.'],
+    ['bg_reels', 'Background Reels', 'media', 'Gambar atau video. Kosong = tampilan bawaan.']
+  ] },
+  { id: 'kontak', title: 'Sosial Media & Footer', fields: [
     ['footer_tagline', 'Tagline footer', A],
     ['social_instagram', 'Link Instagram', T], ['social_youtube', 'Link YouTube', T], ['social_linkedin', 'Link LinkedIn', T]
-  ] },
-  { id: 'hero', title: 'Hero Beranda', fields: [
-    ['hero_image_url', 'Gambar hero', 'image', 'Kosongkan untuk memakai ilustrasi bawaan.'],
-    ['hero_eyebrow', 'Teks kecil atas', T], ['hero_title_1', 'Judul baris 1', T], ['hero_title_2', 'Judul baris 2 (gradasi)', T],
-    ['hero_desc', 'Deskripsi', A], ['hero_side_text', 'Teks samping', T]
-  ] },
-  { id: 'stats', title: 'Angka Statistik', fields: [1, 2, 3].flatMap((n) => [
-    [`stat_${n}_value`, `Statistik ${n} — angka`, T], [`stat_${n}_label`, `Statistik ${n} — label`, T], [`stat_${n}_sub`, `Statistik ${n} — keterangan`, T]
-  ]) },
-  { id: 'visi', title: 'Visi & Misi', fields: [
-    ['vision_title', 'Judul visi', T], ['vision_body', 'Isi visi', A], ['mission_title', 'Judul misi', T], ['mission_body', 'Isi misi', A]
   ] },
   { id: 'tentang', title: 'Halaman Tentang', fields: [
     ['about_hero_title', 'Judul utama', T], ['about_hero_desc', 'Deskripsi', A], ['about_cta_title', 'Judul CTA bawah', T], ['about_cta_body', 'Isi CTA bawah', A]
@@ -60,7 +52,7 @@ export default function Pengaturan() {
       if (orig && (orig.h !== vals.font_heading || orig.b !== vals.font_body)) setTimeout(() => window.location.reload(), 700);
     } catch (err) { notify(err.message, 'error'); } finally { setSaving(false); }
   }
-  async function upload(file, key = 'hero_image_url') {
+  async function upload(file, key) {
     if (!file) return;
     setUploading(true);
     try { const r = await uploadMedia(file); set(key, r.url); } catch (err) { notify(err.message, 'error'); } finally { setUploading(false); }
@@ -71,7 +63,7 @@ export default function Pengaturan() {
       <div className="adm-head">
         <div>
           <h1 className="adm-h1 hl">Pengaturan</h1>
-          <p className="adm-sub">Teks dan kontak yang tampil di website</p>
+          <p className="adm-sub">Teks dan sosial media yang tampil di website</p>
         </div>
       </div>
       {!vals && <p className="adm-sub">Memuat…</p>}
@@ -105,6 +97,18 @@ export default function Pengaturan() {
                     </div>
                   );
                 }
+                if (type === 'media') {
+                  const v = vals[key] || '';
+                  return (
+                    <div className="field" key={key}>
+                      <label htmlFor={`s-${key}`}>{label}</label>
+                      <input id={`s-${key}`} type="text" value={v} onChange={(e) => set(key, e.target.value)} placeholder="/bg/nama-file.jpg atau https://…" />
+                      <input type="file" accept="image/*,video/mp4,video/webm" disabled={uploading} style={{ marginTop: 8 }} onChange={(e) => { upload(e.target.files?.[0], key); e.target.value = ''; }} />
+                      {v && <button type="button" className="btn btn-ghost" style={{ marginTop: 8 }} onClick={() => set(key, '')}>Hapus background</button>}
+                      <p className="xa-hint">{uploading ? 'Uploading…' : hint}</p>
+                    </div>
+                  );
+                }
                 if (type === 'image') {
                   const v = vals[key] || '';
                   return (
@@ -124,7 +128,7 @@ export default function Pengaturan() {
                     <label htmlFor={`s-${key}`}>{label}</label>
                     {type === 'textarea'
                       ? <textarea id={`s-${key}`} rows={3} value={vals[key] ?? ''} onChange={(e) => set(key, e.target.value)} />
-                      : <input id={`s-${key}`} type="text" value={vals[key] ?? ''} onChange={(e) => set(key, e.target.value)} inputMode={key === 'wa_number' ? 'numeric' : undefined} />}
+                      : <input id={`s-${key}`} type="text" value={vals[key] ?? ''} onChange={(e) => set(key, e.target.value)} />}
                     {hint && <p className="xa-hint">{hint}</p>}
                   </div>
                 );
